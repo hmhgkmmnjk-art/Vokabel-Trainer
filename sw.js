@@ -1,5 +1,5 @@
 /* Service Worker – ermöglicht Offline-Nutzung als installierte App. */
-const CACHE = "vokabeltrainer-v1";
+const CACHE = "vokabeltrainer-v2";
 const ASSETS = [
   "./",
   "./index.html",

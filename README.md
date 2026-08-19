@@ -80,6 +80,10 @@ Im Reiter **Lernen** wählst du:
 - **Karteikasten:** schwierige und neue Vokabeln werden häufiger abgefragt
   (Leitner-System mit 5 Stufen). Richtig beantwortete Vokabeln steigen eine
   Stufe auf, falsche fallen zurück auf Stufe 1.
+- **Nur falsche wiederholen:** Mit dem Häkchen *„Nur zuletzt falsch beantwortete
+  Vokabeln üben"* wird gezielt geübt, was zuletzt nicht saß. Zusätzlich gibt es
+  nach jedem Durchgang einen Button **„Falsche wiederholen"**, der direkt die
+  gerade verpassten Vokabeln erneut abfragt.
 
 Für die kroatischen Sonderzeichen **č ć ž š đ** gibt es beim Eintippen
 Schnell-Tasten unter dem Eingabefeld.

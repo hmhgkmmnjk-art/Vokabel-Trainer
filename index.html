@@ -70,6 +70,13 @@
           </label>
         </div>
 
+        <div class="field">
+          <label>
+            <input type="checkbox" id="only-wrong" />
+            Nur zuletzt falsch beantwortete Vokabeln üben
+          </label>
+        </div>
+
         <p class="muted" id="learn-count-info"></p>
 
         <button class="btn primary big" id="btn-start-quiz">Los geht's</button>
@@ -121,6 +128,7 @@
       <div id="learn-done" class="hidden card">
         <h2>Durchgang geschafft! 🎉</h2>
         <p id="done-summary" class="done-summary"></p>
+        <button class="btn danger big hidden" id="btn-repeat-wrong">Falsche wiederholen</button>
         <button class="btn primary big" id="btn-restart">Neue Abfrage</button>
       </div>
     </section>

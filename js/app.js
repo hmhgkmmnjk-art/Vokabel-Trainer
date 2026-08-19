@@ -41,6 +41,7 @@
       correct: 0,
       wrong: 0,
       lastSeen: 0,
+      lastWrong: false, // zuletzt falsch beantwortet?
     };
   }
 
@@ -152,6 +153,9 @@
     if (vocab.length === 0) {
       info.textContent = "Noch keine Vokabeln vorhanden. Importiere zuerst welche im Reiter »Import«.";
       $("#btn-start-quiz").disabled = true;
+    } else if (pool.length === 0 && $("#only-wrong").checked) {
+      info.textContent = "Keine falsch beantworteten Vokabeln – super! Deaktiviere den Filter, um alle zu üben.";
+      $("#btn-start-quiz").disabled = true;
     } else {
       info.textContent = `${pool.length} Vokabel${pool.length === 1 ? "" : "n"} in Auswahl.`;
       $("#btn-start-quiz").disabled = pool.length === 0;
@@ -160,11 +164,16 @@
 
   function filteredPool() {
     const cat = $("#category-filter").value;
-    return vocab.filter((v) => v.de && v.hr && (!cat || v.cat === cat));
+    const onlyWrong = $("#only-wrong").checked;
+    return vocab.filter((v) =>
+      v.de && v.hr &&
+      (!cat || v.cat === cat) &&
+      (!onlyWrong || v.lastWrong)
+    );
   }
 
-  function buildQuizItems() {
-    const pool = filteredPool().slice();
+  function buildQuizItems(sourcePool) {
+    const pool = (sourcePool || filteredPool()).slice();
     const direction = segValue("direction");
     const smart = $("#smart-order").checked;
 
@@ -202,13 +211,13 @@
     return arr;
   }
 
-  function startQuiz() {
-    const items = buildQuizItems();
+  function startQuiz(sourcePool) {
+    const items = buildQuizItems(sourcePool);
     if (items.length === 0) {
       toast("Keine Vokabeln in dieser Auswahl.");
       return;
     }
-    quiz = { items, index: 0, correct: 0, wrong: 0, modeSetting: segValue("mode") };
+    quiz = { items, index: 0, correct: 0, wrong: 0, wrongVocab: [], modeSetting: segValue("mode") };
     $("#learn-start").classList.add("hidden");
     $("#learn-done").classList.add("hidden");
     $("#learn-quiz").classList.remove("hidden");
@@ -310,11 +319,14 @@
     if (correct) {
       v.correct++;
       v.box = Math.min(MAX_BOX, v.box + 1);
+      v.lastWrong = false;
       quiz.correct++;
     } else {
       v.wrong++;
       v.box = 1;
+      v.lastWrong = true;
       quiz.wrong++;
+      if (!quiz.wrongVocab.includes(v)) quiz.wrongVocab.push(v);
     }
     save();
   }
@@ -353,6 +365,19 @@
       (total > 0
         ? `Richtig: <strong>${quiz.correct}</strong> · Falsch: <strong>${quiz.wrong}</strong> (${pct}%)`
         : `Alle aufgedeckt – gut gemacht!`);
+
+    // "Falsche wiederholen"-Button nur zeigen, wenn es welche gab.
+    const repeatBtn = $("#btn-repeat-wrong");
+    const wrongOnes = quiz.wrongVocab.slice();
+    if (wrongOnes.length) {
+      repeatBtn.textContent = `Falsche wiederholen (${wrongOnes.length})`;
+      repeatBtn.classList.remove("hidden");
+      repeatBtn.onclick = () => startQuiz(wrongOnes);
+    } else {
+      repeatBtn.classList.add("hidden");
+      repeatBtn.onclick = null;
+    }
+
     quiz = null;
     refreshLearnStart();
   }
@@ -365,7 +390,7 @@
   }
 
   // Event-Bindings Lernen
-  $("#btn-start-quiz").addEventListener("click", startQuiz);
+  $("#btn-start-quiz").addEventListener("click", () => startQuiz());
   $("#btn-restart").addEventListener("click", () => {
     $("#learn-done").classList.add("hidden");
     $("#learn-start").classList.remove("hidden");
@@ -376,6 +401,7 @@
   $("#btn-reveal").addEventListener("click", revealAnswer);
   $("#btn-next").addEventListener("click", nextQuestion);
   $("#category-filter").addEventListener("change", refreshLearnStart);
+  $("#only-wrong").addEventListener("change", refreshLearnStart);
   $("#quiz-answer-input").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); checkTypedAnswer(); }
   });
