@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kroatisch Vokabeltrainer</title>
+  <meta name="description" content="Kroatische Vokabeln lernen und abfragen – auf Deutsch und Kroatisch." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#c8102e" />
+
+  <!-- iOS: als App zum Home-Bildschirm hinzufügen -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vokabeln" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>🇭🇷 Vokabeltrainer</h1>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="learn">Lernen</button>
+      <button class="tab" data-view="list">Vokabeln</button>
+      <button class="tab" data-view="import">Import</button>
+      <button class="tab" data-view="stats">Statistik</button>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ==================== LERNEN ==================== -->
+    <section class="view active" id="view-learn">
+      <!-- Startbildschirm der Abfrage -->
+      <div id="learn-start" class="card">
+        <h2>Abfrage starten</h2>
+
+        <div class="field">
+          <label>Richtung</label>
+          <div class="segmented" id="direction">
+            <button data-value="both" class="active">Gemischt</button>
+            <button data-value="de-hr">DE → HR</button>
+            <button data-value="hr-de">HR → DE</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Modus</label>
+          <div class="segmented" id="mode">
+            <button data-value="type" class="active">Eintippen</button>
+            <button data-value="reveal">Aufdecken</button>
+            <button data-value="mix">Gemischt</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="category-filter">Kategorie</label>
+          <select id="category-filter">
+            <option value="">Alle Kategorien</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>
+            <input type="checkbox" id="smart-order" checked />
+            Schwierige Vokabeln bevorzugen (Karteikasten)
+          </label>
+        </div>
+
+        <p class="muted" id="learn-count-info"></p>
+
+        <button class="btn primary big" id="btn-start-quiz">Los geht's</button>
+      </div>
+
+      <!-- Aktive Abfrage -->
+      <div id="learn-quiz" class="hidden">
+        <div class="quiz-progress">
+          <div class="quiz-progress-bar" id="quiz-progress-bar"></div>
+        </div>
+        <div class="quiz-meta">
+          <span id="quiz-position">1 / 10</span>
+          <span id="quiz-direction-badge" class="badge">DE → HR</span>
+          <button class="btn ghost small" id="btn-quit-quiz">Beenden</button>
+        </div>
+
+        <div class="card quiz-card">
+          <div class="quiz-category" id="quiz-category"></div>
+          <div class="quiz-prompt-label" id="quiz-prompt-label">Deutsch</div>
+          <div class="quiz-prompt" id="quiz-prompt">das Haus</div>
+
+          <!-- Eintipp-Modus -->
+          <div id="quiz-type-block">
+            <input type="text" id="quiz-answer-input" placeholder="Übersetzung eingeben…"
+                   autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+            <div class="hr-keys" id="hr-keys" aria-label="Kroatische Sonderzeichen"></div>
+            <button class="btn primary" id="btn-check">Prüfen</button>
+          </div>
+
+          <!-- Aufdeck-Modus -->
+          <div id="quiz-reveal-block" class="hidden">
+            <button class="btn primary" id="btn-reveal">Lösung anzeigen</button>
+          </div>
+
+          <!-- Ergebnis / Lösung -->
+          <div id="quiz-result" class="hidden">
+            <div class="result-line" id="result-status"></div>
+            <div class="result-solution" id="result-solution"></div>
+            <div class="self-grade" id="self-grade">
+              <button class="btn danger" data-grade="0">Nicht gewusst</button>
+              <button class="btn success" data-grade="1">Gewusst</button>
+            </div>
+            <button class="btn primary" id="btn-next">Weiter →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Abschluss -->
+      <div id="learn-done" class="hidden card">
+        <h2>Durchgang geschafft! 🎉</h2>
+        <p id="done-summary" class="done-summary"></p>
+        <button class="btn primary big" id="btn-restart">Neue Abfrage</button>
+      </div>
+    </section>
+
+    <!-- ==================== VOKABELN ==================== -->
+    <section class="view" id="view-list">
+      <div class="list-toolbar">
+        <input type="search" id="list-search" placeholder="Suchen…" />
+        <button class="btn small" id="btn-add-vocab">+ Neu</button>
+      </div>
+      <p class="muted" id="list-count"></p>
+      <div id="vocab-list"></div>
+    </section>
+
+    <!-- ==================== IMPORT ==================== -->
+    <section class="view" id="view-import">
+      <div class="card">
+        <h2>Vokabeln importieren</h2>
+        <p class="muted">
+          Lade eine <strong>Excel- (.xlsx)</strong> oder <strong>CSV-Datei</strong> hoch.
+          Spalten in dieser Reihenfolge: <em>Deutsch, Kroatisch, Kategorie (optional)</em>.
+          Eine Kopfzeile wird automatisch erkannt.
+        </p>
+
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept=".xlsx,.xls,.csv" hidden />
+          <div class="dropzone-inner">
+            <div class="dropzone-icon">📄</div>
+            <div>Datei hier ablegen oder <span class="link">auswählen</span></div>
+          </div>
+        </label>
+
+        <div class="field">
+          <label>Import-Verhalten</label>
+          <div class="segmented" id="import-mode">
+            <button data-value="merge" class="active">Ergänzen</button>
+            <button data-value="replace">Alles ersetzen</button>
+          </div>
+        </div>
+
+        <div id="import-preview" class="hidden">
+          <h3>Vorschau</h3>
+          <p class="muted" id="import-preview-info"></p>
+          <div id="import-preview-table"></div>
+          <button class="btn primary" id="btn-confirm-import">Importieren</button>
+          <button class="btn ghost" id="btn-cancel-import">Abbrechen</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Text einfügen</h3>
+        <p class="muted">Eine Vokabel pro Zeile, getrennt durch Tab, Komma oder Semikolon:<br>
+          <code>das Haus; kuća; Wohnen</code></p>
+        <textarea id="paste-area" rows="6" placeholder="das Haus; kuća; Wohnen&#10;der Hund; pas; Tiere"></textarea>
+        <button class="btn primary" id="btn-import-text">Aus Text importieren</button>
+      </div>
+
+      <div class="card">
+        <h3>Export & Vorlage</h3>
+        <p class="muted">Sichere deine Vokabeln oder lade eine leere Vorlage herunter.</p>
+        <button class="btn" id="btn-export-csv">Als CSV exportieren</button>
+        <button class="btn" id="btn-export-xlsx">Als Excel exportieren</button>
+        <button class="btn ghost" id="btn-download-template">Excel-Vorlage laden</button>
+        <button class="btn ghost" id="btn-load-samples">Beispiel-Vokabeln laden</button>
+      </div>
+    </section>
+
+    <!-- ==================== STATISTIK ==================== -->
+    <section class="view" id="view-stats">
+      <div class="card">
+        <h2>Statistik</h2>
+        <div class="stat-grid" id="stat-grid"></div>
+      </div>
+      <div class="card">
+        <h3>Lernstufen (Karteikasten)</h3>
+        <div id="box-chart"></div>
+        <p class="muted">Höhere Stufe = besser gekonnt. Neue oder falsch beantwortete Vokabeln landen in Stufe&nbsp;1.</p>
+      </div>
+      <div class="card danger-zone">
+        <h3>Zurücksetzen</h3>
+        <button class="btn ghost" id="btn-reset-progress">Lernfortschritt zurücksetzen</button>
+        <button class="btn danger" id="btn-delete-all">Alle Vokabeln löschen</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Editier-Dialog -->
+  <dialog id="edit-dialog">
+    <form method="dialog" class="edit-form" id="edit-form">
+      <h3 id="edit-title">Vokabel bearbeiten</h3>
+      <label>Deutsch<input type="text" id="edit-de" required autocomplete="off" /></label>
+      <label>Kroatisch<input type="text" id="edit-hr" required autocomplete="off" autocapitalize="none" /></label>
+      <label>Kategorie<input type="text" id="edit-cat" autocomplete="off" list="cat-datalist" /></label>
+      <datalist id="cat-datalist"></datalist>
+      <div class="edit-actions">
+        <button class="btn ghost" value="cancel" type="submit">Abbrechen</button>
+        <button class="btn primary" value="save" type="submit" id="edit-save">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
